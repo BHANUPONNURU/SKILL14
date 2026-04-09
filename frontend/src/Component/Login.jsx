@@ -19,6 +19,14 @@ function Login() {
     setFormData((current) => ({ ...current, [name]: value }));
   };
 
+  const getErrorMessage = (err) => {
+    const data = err.response?.data;
+    if (typeof data === "string" && data.trim()) return data;
+    if (data?.message) return data.message;
+    if (!err.response) return "Backend server is not reachable. Please start backend.";
+    return "Invalid username or password.";
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -29,7 +37,7 @@ function Login() {
       storeUserSession(response.data);
       navigate("/home");
     } catch (err) {
-      setError(err.response?.data?.message || "Invalid username or password.");
+      setError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }

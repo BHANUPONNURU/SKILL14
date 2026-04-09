@@ -20,6 +20,14 @@ function Register() {
     setFormData((current) => ({ ...current, [name]: value }));
   };
 
+  const getErrorMessage = (err) => {
+    const data = err.response?.data;
+    if (typeof data === "string" && data.trim()) return data;
+    if (data?.message) return data.message;
+    if (!err.response) return "Backend server is not reachable. Please start backend.";
+    return "Registration failed. Please try again.";
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -29,7 +37,7 @@ function Register() {
       await axios.post(`${API_BASE_URL}/register`, formData);
       navigate("/login");
     } catch (err) {
-      setError(err.response?.data?.message || "Registration failed. Please try again.");
+      setError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
